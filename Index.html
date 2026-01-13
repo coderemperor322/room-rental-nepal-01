@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Room Rental Finder Nepal</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  background: #f5f7fa;
+}
+header {
+  background: #2563eb;
+  color: white;
+  padding: 15px;
+  text-align: center;
+}
+.container {
+  padding: 15px;
+  max-width: 1100px;
+  margin: auto;
+}
+input, select, button {
+  padding: 10px;
+  margin: 5px 0;
+  width: 100%;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+button {
+  background: #2563eb;
+  color: white;
+  border: none;
+}
+.card {
+  background: white;
+  padding: 12px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+.card img {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.price {
+  color: green;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>🏠 Room Rental Finder – Nepal</h2>
+  <p>Find & Post Rooms Easily</p>
+</header>
+
+<div class="container">
+
+<h3>📍 Select Room Location</h3>
+<div id="map" style="height:300px;border-radius:12px;margin-bottom:15px;"></div>
+
+<h3>➕ Owner: Add Room</h3>
+<input id="location" placeholder="City / Area">
+<select id="type">
+  <option>Single</option>
+  <option>Flat</option>
+  <option>Shared</option>
+</select>
+<input id="price" type="number" placeholder="Price NPR">
+<input id="condition" placeholder="Condition (Furnished etc)">
+<input id="contact" placeholder="Contact Number">
+<button onclick="addRoom()">Add Room</button>
+
+<hr>
+
+<h3>🏘️ Available Rooms</h3>
+<div id="listings"></div>
+
+</div>
+
+<script>
+let rooms = [];
+let map;
+let markers = [];
+let selectedLat, selectedLng;
+
+function initMap() {
+  map = new google.maps.Map(document.getElementById("map"), {
+    center: { lat: 27.7172, lng: 85.3240 },
+    zoom: 7
+  });
+
+  map.addListener("click", (e) => {
+    selectedLat = e.latLng.lat();
+    selectedLng = e.latLng.lng();
+    alert("Location selected");
+  });
+}
+
+function addRoom() {
+  if (!selectedLat) {
+    alert("Please select location on map");
+    return;
+  }
+
+  const room = {
+    location: location.value,
+    type: type.value,
+    price: price.value,
+    condition: condition.value,
+    contact: contact.value,
+    lat: selectedLat,
+    lng: selectedLng,
+    img: "https://via.placeholder.com/400x250"
+  };
+
+  rooms.push(room);
+  renderRooms();
+  renderMarkers();
+}
+
+function renderRooms() {
+  const div = document.getElementById("listings");
+  div.innerHTML = "";
+  rooms.forEach((r, i) => {
+    div.innerHTML += `
+      <div class="card" onclick="focusRoom(${i})">
+        <img src="${r.img}">
+        <h4>${r.location} (${r.type})</h4>
+        <p>${r.condition}</p>
+        <p class="price">NPR ${r.price}/month</p>
+        <p>📞 ${r.contact}</p>
+      </div>
+    `;
+  });
+}
+
+function renderMarkers() {
+  markers.forEach(m => m.setMap(null));
+  markers = [];
+  rooms.forEach((r, i) => {
+    const m = new google.maps.Marker({
+      position: { lat: r.lat, lng: r.lng },
+      map: map,
+      title: r.location
+    });
+    markers.push(m);
+  });
+}
+
+function focusRoom(i) {
+  map.setZoom(13);
+  map.setCenter({ lat: rooms[i].lat, lng: rooms[i].lng });
+}
+</script>
+
+<script async
+src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&callback=initMap">
+</script>
+
+</body>
+</html>
